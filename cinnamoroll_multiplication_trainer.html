@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大耳狗九九乘法學習機</title>
+    <!-- 引入 Inter 字體，用於圓潤的無襯線風格 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- 1. 核心配色與變數 --- */
+        :root {
+            --poron-pink: #ffb8d1; /* 重點按鈕, 標題框 */
+            --corune-blue: #89cff0; /* 數字, 導航按鈕 */
+            --chiffon-yellow: #fff59d; /* 確認鍵, 邊框 */
+            --soft-brown: #5d4037; /* 文字 */
+            --correct-green: #77dd77; /* 馬卡龍綠 */
+            --error-red: #ff6961; /* 馬卡龍紅 */
+            --bg-light-pink: #ffe5ed;
+            --bg-light-blue: #e0f2ff;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--soft-brown);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            /* 2. 可愛背景圖片 (Cinnamoroll Theme) */
+            /* *** 修正圖片路徑：使用相對路徑，指向與 HTML 檔案同一資料夾中的圖片 *** */
+            background-image: url('10379690-c608-4616-b252-a584c620f6a9.webp');
+            background-size: cover; /* 確保圖片覆蓋整個視窗 */
+            background-position: center; /* 圖片居中 */
+            background-repeat: no-repeat;
+            background-color: #f0f8ff; /* 設置一個淡藍色作為圖片加載前的背景色 */
+            background-attachment: fixed; /* 讓圖片固定不動 */
+        }
+
+        /* 主應用程式容器 */
+        #app-container {
+            width: 100%;
+            max-width: 420px; /* 模擬手機直式操作寬度 */
+            background-color: white;
+            padding: 20px;
+            /* 3. UI 元素 - 極大圓角與柔和陰影 */
+            border-radius: 40px; 
+            box-shadow: 0 15px 30px rgba(255, 184, 209, 0.6), 0 5px 10px rgba(137, 207, 240, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        /* 標題與選單 */
+        #header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        #title-box {
+            background-color: var(--poron-pink);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+            font-weight: 900;
+            text-shadow: 1px 1px 2px rgba(93, 64, 55, 0.3);
+            flex-grow: 1;
+            text-align: center;
+            margin-right: 10px;
+        }
+
+        /* 靜音按鈕 */
+        #mute-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+        #mute-btn:hover {
+            background-color: var(--bg-light-pink);
+        }
+
+        /* 選單樣式 */
+        #menu select {
+            padding: 10px 15px;
+            border: 3px solid var(--chiffon-yellow);
+            background-color: white;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--soft-brown);
+            box-shadow: 0 5px 0 var(--chiffon-yellow);
+            appearance: none; /* 隱藏原生箭頭 */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%235d4037' class='bi bi-chevron-down' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 30px;
+        }
+
+        /* 雙模式切換 Tab */
+        #mode-tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px 0;
+            border: none;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 25px;
+            margin: 0 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 0 var(--corune-blue);
+            background-color: var(--bg-light-blue);
+            color: var(--soft-brown);
+        }
+        .tab-btn.active {
+            background-color: var(--poron-pink);
+            color: white;
+            box-shadow: 0 5px 0 #d96e95; /* Pink shadow */
+            transform: translateY(2px);
+        }
+
+        /* 題目顯示區域 */
+        #problem-display {
+            background-color: var(--bg-light-pink);
+            padding: 30px 20px;
+            margin-bottom: 20px;
+            border-radius: 35px;
+            text-align: center;
+            font-size: 40px;
+            font-weight: 900;
+            min-height: 100px; /* 確保內容區塊不會太小 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 0 15px rgba(255, 184, 209, 0.5), 0 5px 15px rgba(137, 207, 240, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #result-message {
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+        
+        .correct { color: var(--correct-green); }
+        .error { color: var(--error-red); }
+
+        /* 背誦模式導航按鈕 */
+        #recite-controls button {
+            background-color: var(--corune-blue);
+            color: white;
+            padding: 12px 20px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #6e9fc0;
+            transition: all 0.1s ease;
+        }
+        #recite-controls button:active {
+            box-shadow: none;
+            transform: translateY(3px);
+        }
+
+        /* 虛擬鍵盤 */
+        #keyboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .key-btn {
+            background-color: var(--corune-blue);
+            color: white;
+            padding: 20px 0;
+            border: none;
+            border-radius: 25px;
+            font-size: 24px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #6e9fc0;
+            transition: all 0.1s ease;
+        }
+
+        .key-btn:active {
+            box-shadow: none;
+            transform: translateY(3px);
+        }
+
+        /* 特殊按鍵配色 */
+        .key-btn.clear {
+            background-color: var(--poron-pink);
+            box-shadow: 0 6px 0 #d96e95;
+        }
+        .key-btn.ok {
+            background-color: var(--chiffon-yellow);
+            color: var(--soft-brown);
+            box-shadow: 0 6px 0 #e4d77f;
+            grid-column: span 2; /* OK 鍵佔兩格寬度 */
+        }
+        .key-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        /* 響應式設計 */
+        @media (max-width: 600px) {
+            #app-container {
+                margin-top: 50px; /* 避免頂部內容被手機瀏海遮擋 */
+                margin-bottom: 50px;
+            }
+            body {
+                align-items: flex-start;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 模組化引入 Firebase 函式庫 -->
+    <script type="module">
+        // 雖然這個應用程式是單機學習，但為了符合 Canvas 環境的規定，我們仍然引入並初始化 Firebase。
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global environment variables (Mandatory Check)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // Firebase instances
+        let db, auth;
+
+        async function initializeFirebaseAndAuth() {
+            try {
+                if (Object.keys(firebaseConfig).length === 0 || !firebaseConfig.apiKey) {
+                    console.warn("Firebase config is missing or incomplete. Skipping Firebase initialization.");
+                    // Return early if no config is available
+                    return; 
+                }
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                    console.log("Firebase: Signed in with custom token.");
+                } else {
+                    await signInAnonymously(auth);
+                    console.log("Firebase: Signed in anonymously.");
+                }
+                // Expose auth instance to global window object if needed by other non-module scripts
+                window.auth = auth;
+            } catch (error) {
+                console.error("Firebase initialization or authentication failed:", error);
+            }
+        }
+
+        // Delay execution until the main script is loaded and the DOM is ready.
+        // The main script logic is contained in the non-module script tag below.
+        window.addEventListener('load', initializeFirebaseAndAuth);
+    </script>
+
+
+    <div id="app-container">
+        <!-- 標題與聲音控制 -->
+        <div id="header">
+            <button id="mute-btn" onclick="toggleMute()">🔔</button>
+            <div id="title-box">
+                大耳狗九九乘法學習機
+            </div>
+            <div id="menu">
+                <select id="table-select" onchange="changeTable(this.value)">
+                    <option value="random">🌟 綜合大挑戰 (2-9 隨機)</option>
+                    <option value="2">2 的乘法</option>
+                    <option value="3">3 的乘法</option>
+                    <option value="4">4 的乘法</option>
+                    <option value="5">5 的乘法</option>
+                    <option value="6">6 的乘法</option>
+                    <option value="7">7 的乘法</option>
+                    <option value="8">8 的乘法</option>
+                    <option value="9">9 的乘法</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 模式切換 Tabs -->
+        <div id="mode-tabs">
+            <button class="tab-btn active" data-mode="quiz" onclick="setMode('quiz')">測驗模式</button>
+            <button class="tab-btn" data-mode="recite" onclick="setMode('recite')">背誦模式</button>
+        </div>
+
+        <!-- 題目顯示區 -->
+        <div id="problem-display">
+            <!-- 題目/答案顯示在這裡 -->
+            <div id="problem-text"></div>
+            <div id="answer-input"></div>
+            <div id="result-message"></div>
+        </div>
+
+        <!-- 背誦模式導航 (僅在背誦模式顯示) -->
+        <div id="recite-controls" style="display: none; text-align: center; margin-bottom: 20px;">
+            <button onclick="changeProblem(-1)">上一個</button>
+            <button onclick="changeProblem(1)">下一個</button>
+        </div>
+
+        <!-- 虛擬數字鍵盤 (僅在測驗模式顯示) -->
+        <div id="keyboard">
+            <button class="key-btn" onclick="handleKey('7')">7</button>
+            <button class="key-btn" onclick="handleKey('8')">8</button>
+            <button class="key-btn" onclick="handleKey('9')">9</button>
+            <button class="key-btn clear" onclick="handleKey('C')">C (清除)</button>
+
+            <button class="key-btn" onclick="handleKey('4')">4</button>
+            <button class="key-btn" onclick="handleKey('5')">5</button>
+            <button class="key-btn" onclick="handleKey('6')">6</button>
+            <button class="key-btn clear" onclick="handleKey('⌫')">⌫ (刪除)</button>
+
+            <button class="key-btn" onclick="handleKey('1')">1</button>
+            <button class="key-btn" onclick="handleKey('2')">2</button>
+            <button class="key-btn" onclick="handleKey('3')">3</button>
+            <button class="key-btn ok" onclick="handleKey('OK')" id="ok-btn">OK (確認)</button>
+
+            <button class="key-btn" onclick="handleKey('0')" style="grid-column: span 2;">0</button>
+            <button class="key-btn ok" onclick="handleKey('OK')" id="ok-btn-mobile" style="grid-column: span 2; display: none;">OK (確認)</button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- 核心應用程式邏輯 (Vanilla JS) ---
+
+        // 狀態變數
+        let problems = [];
+        let currentProblemIndex = 0;
+        let currentMode = 'quiz'; // 'quiz' or 'recite'
+        let currentAnswerInput = '';
+        let selectedTable = 'random'; // '1' through '9' or 'random'
+        let isMuted = false;
+        let isProcessing = false; // 防止重複點擊或在獎勵流程中操作
+        let audioContext = null;
+
+        const encouragementPhrases = [
+            '你真棒', 
+            '太強了', 
+            '一百分', 
+            '好厲害', 
+            '超讚的',
+            '棒棒糖'
+        ];
+
+        // DOM 元素快取
+        const problemTextEl = document.getElementById('problem-text');
+        const answerInputEl = document.getElementById('answer-input');
+        const resultMessageEl = document.getElementById('result-message');
+        const reciteControlsEl = document.getElementById('recite-controls');
+        const keyboardEl = document.getElementById('keyboard');
+        const muteBtnEl = document.getElementById('mute-btn');
+        const tabButtons = document.querySelectorAll('.tab-btn');
+
+
+        // --- 語音系統與音效 ---
+
+        /**
+         * 朗讀文字，並將「乘」字替換為「成」以修正發音。
+         * @param {string} text 要朗讀的文字。
+         */
+        function speak(text) {
+            if (isMuted) return;
+            // 關鍵 TTS FIX: 將 '乘' 替換為 '成' (chéng)，將 '×' 替換為 '乘以'
+            const ttsText = text.replace(/乘/g, '成').replace(/×/g, '乘以'); 
+            
+            if ('speechSynthesis' in window) {
+                // 清除之前的語音
+                window.speechSynthesis.cancel(); 
+                const utterance = new SpeechSynthesisUtterance(ttsText);
+                utterance.lang = 'zh-TW'; 
+                // 語速稍微放慢一點點，讓小朋友聽得更清楚
+                utterance.rate = 0.9; 
+                window.speechSynthesis.speak(utterance);
+            } else {
+                console.warn("Speech Synthesis not supported.");
+            }
+        }
+
+        /**
+         * 使用 Web Audio API 產生清脆的「叮咚」雙音階 (C5 -> G5)。
+         */
+        function playDingDong() {
+            if (isMuted) return;
+            try {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                
+                const now = audioContext.currentTime;
+                
+                // 1. First tone (C5 = 523.25 Hz)
+                const osc1 = audioContext.createOscillator();
+                const gain1 = audioContext.createGain();
+                osc1.connect(gain1);
+                gain1.connect(audioContext.destination);
+                osc1.frequency.setValueAtTime(523.25, now);
+                gain1.gain.setValueAtTime(0.5, now);
+                gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc1.start(now);
+                osc1.stop(now + 0.3);
+                
+                // 2. Second tone (G5 = 783.99 Hz), delayed slightly
+                const osc2 = audioContext.createOscillator();
+                const gain2 = audioContext.createGain();
+                osc2.connect(gain2);
+                gain2.connect(audioContext.destination);
+                osc2.frequency.setValueAtTime(783.99, now + 0.15);
+                gain2.gain.setValueAtTime(0.5, now + 0.15);
+                gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                osc2.start(now + 0.15);
+                osc2.stop(now + 0.45);
+            } catch (e) {
+                console.error("Audio playback failed:", e);
+            }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            muteBtnEl.textContent = isMuted ? '🔕' : '🔔';
+            // 確保靜音時停止任何正在播放的語音
+            if (isMuted && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        // --- 核心邏輯 ---
+
+        /**
+         * 產生九九乘法題目列表。
+         * @param {string} table - 要生成的乘法表 (1-9) 或 'random'。
+         */
+        function generateProblems(table) {
+            problems = [];
+            const factors = table === 'random' 
+                ? Array.from({ length: 81 }, (_, i) => ({ a: Math.floor(i / 9) + 1, b: (i % 9) + 1 }))
+                : Array.from({ length: 9 }, (_, i) => ({ a: parseInt(table), b: i + 1 }));
+
+            // 如果是綜合大挑戰，只取 2 到 9 的乘法，且打亂順序
+            if (table === 'random') {
+                problems = factors
+                    .filter(f => f.a >= 2) // 排除 1x1 到 1x9
+                    .map(f => ({ ...f, result: f.a * f.b }));
+
+                // 費雪-葉茲洗牌算法，確保隨機性
+                for (let i = problems.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [problems[i], problems[j]] = [problems[j], problems[i]];
+                }
+
+                // 讓題目數量足夠多，例如重複兩次，讓挑戰持續更久
+                problems = problems.concat([...problems].sort(() => Math.random() - 0.5));
+                
+            } else {
+                // 順序生成 (如 2x1, 2x2, ...)
+                problems = factors.map(f => ({ ...f, result: f.a * f.b }));
+            }
+
+            // 重設索引和輸入
+            currentProblemIndex = 0;
+            currentAnswerInput = '';
+        }
+
+        /**
+         * 根據當前模式和索引更新顯示內容。
+         */
+        function updateDisplay() {
+            if (problems.length === 0) {
+                problemTextEl.innerHTML = '請選擇乘法表';
+                answerInputEl.innerHTML = '';
+                return;
+            }
+
+            const problem = problems[currentProblemIndex];
+            const formula = `${problem.a} × ${problem.b}`;
+            const fullFormula = `${formula} = ${problem.result}`;
+
+            resultMessageEl.innerHTML = '';
+            resultMessageEl.className = '';
+
+            if (currentMode === 'recite') {
+                // 背誦模式：顯示完整算式
+                problemTextEl.innerHTML = fullFormula;
+                answerInputEl.innerHTML = '';
+                reciteControlsEl.style.display = 'flex';
+                keyboardEl.style.display = 'none';
+
+                // 自動朗讀
+                speak(fullFormula);
+            } else {
+                // 測驗模式：顯示題目與問號
+                problemTextEl.innerHTML = `${formula} = <span style="color: var(--corune-blue);">?</span>`;
+                answerInputEl.innerHTML = `答案: ${currentAnswerInput || ' '}`;
+                reciteControlsEl.style.display = 'none';
+                keyboardEl.style.display = 'grid';
+                
+                // 朗讀題目 (僅在切換題目時)
+                if (currentAnswerInput === '') {
+                    speak(formula);
+                }
+            }
+        }
+
+        // --- 事件處理器 ---
+
+        function setMode(mode) {
+            if (isProcessing) return;
+            currentMode = mode;
+            currentAnswerInput = '';
+            
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.tab-btn[data-mode="${mode}"]`).classList.add('active');
+
+            // 重新載入題目以確保顯示正確
+            if (problems.length === 0) {
+                 // 初始化時如果還沒生成題目，則執行
+                changeTable(selectedTable);
+            } else {
+                updateDisplay();
+            }
+        }
+
+        function changeTable(table) {
+            if (isProcessing) return;
+            selectedTable = table;
+            generateProblems(table);
+            updateDisplay();
+        }
+        
+        function changeProblem(direction) {
+            if (isProcessing) return;
+            currentProblemIndex += direction;
+            if (currentProblemIndex < 0) {
+                currentProblemIndex = problems.length - 1;
+            } else if (currentProblemIndex >= problems.length) {
+                currentProblemIndex = 0;
+            }
+            updateDisplay();
+        }
+
+        /**
+         * 處理虛擬鍵盤輸入。
+         * @param {string} key - 點擊的按鍵 (0-9, C, OK, ⌫)。
+         */
+        function handleKey(key) {
+            if (currentMode !== 'quiz' || isProcessing) return;
+            
+            switch (key) {
+                case 'C': // 清除
+                    currentAnswerInput = '';
+                    break;
+                case '⌫': // 刪除
+                    currentAnswerInput = currentAnswerInput.slice(0, -1);
+                    break;
+                case 'OK': // 確認
+                    if (currentAnswerInput !== '') {
+                        checkAnswer();
+                    }
+                    return; // OK 鍵不朗讀
+                default: // 數字 0-9
+                    if (currentAnswerInput.length < 3) {
+                        currentAnswerInput += key;
+                        speak(key); // 數字按鍵回饋語音
+                    }
+                    break;
+            }
+
+            updateDisplay();
+        }
+
+        /**
+         * 檢查答案並提供回饋。
+         */
+        function checkAnswer() {
+            const problem = problems[currentProblemIndex];
+            const userAnswer = parseInt(currentAnswerInput);
+            const correctAnswer = problem.result;
+
+            if (isNaN(userAnswer)) {
+                resultMessageEl.innerHTML = '請輸入答案！';
+                resultMessageEl.className = 'error';
+                return;
+            }
+
+            isProcessing = true; // 進入處理中狀態
+
+            if (userAnswer === correctAnswer) {
+                showSuccessAndNext();
+            } else {
+                resultMessageEl.innerHTML = '答錯了，再試試看';
+                resultMessageEl.className = 'error';
+                speak('答錯了，請再試一次');
+                isProcessing = false;
+            }
+        }
+
+        /**
+         * 執行正向回饋機制和自動跳轉下一題。
+         */
+        function showSuccessAndNext() {
+            // 1. 音效：清脆的「叮咚」雙音階
+            playDingDong();
+            
+            resultMessageEl.innerHTML = '🎉 答對了！';
+            resultMessageEl.className = 'correct';
+            
+            // 2. 延遲 0.6秒：播放語音「答對了」
+            setTimeout(() => {
+                speak('答對了');
+                
+                // 3. 延遲 0.8秒：隨機播放鼓勵語
+                setTimeout(() => {
+                    const encouragement = encouragementPhrases[Math.floor(Math.random() * encouragementPhrases.length)];
+                    resultMessageEl.innerHTML = `🎉 ${encouragement} 🎉`;
+                    speak(encouragement);
+
+                    // 4. 延遲 2秒：自動進入下一題
+                    setTimeout(() => {
+                        currentAnswerInput = '';
+                        // 處理到最後一題時，重新開始
+                        currentProblemIndex = (currentProblemIndex + 1) % problems.length; 
+                        updateDisplay();
+                        isProcessing = false;
+                    }, 2000); // 2 秒後跳轉
+                    
+                }, 800); // 0.8 秒後播放鼓勵語
+                
+            }, 600); // 0.6 秒後播放答對語音
+        }
+
+        // --- 應用程式初始化 ---
+        window.onload = function() {
+            // 1. 確保初始化題目
+            changeTable(selectedTable);
+            
+            // 2. 確保測驗模式為預設
+            setMode('quiz'); 
+        };
+
+    </script>
+</body>
+</html>
